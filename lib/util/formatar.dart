@@ -11,3 +11,6 @@ String dataIso(DateTime d) => '${d.year}-${_dois(d.month)}-${_dois(d.day)}';
 
 /// "biblioteca" -> "Biblioteca"
 String capitalizar(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+/// 27/11/2026
+String dataBr(DateTime d) => '${_dois(d.day)}/${_dois(d.month)}/${d.year}';

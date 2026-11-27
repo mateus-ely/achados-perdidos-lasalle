@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 /// Coleção "logsAcesso": um registro para cada acesso ao app.
 class LogAcesso {
   final String id;
@@ -25,6 +27,22 @@ class LogAcesso {
   });
 
   bool get aberto => horaLogout == null;
+
+  factory LogAcesso.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final d = doc.data() ?? {};
+    return LogAcesso(
+      id: doc.id,
+      usuarioId: d['usuarioId'] ?? '',
+      usuarioNome: d['usuarioNome'] ?? '',
+      data: d['data'] ?? '',
+      horaLogin: (d['horaLogin'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      horaLogout: (d['horaLogout'] as Timestamp?)?.toDate(),
+      entrada: d['entrada'] ?? '',
+      saida: d['saida'],
+      plataforma: d['plataforma'] ?? '',
+      dispositivo: d['dispositivo'] ?? '',
+    );
+  }
 
   @override
   String toString() =>

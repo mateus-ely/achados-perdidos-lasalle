@@ -8,6 +8,7 @@ class Usuario {
   final String curso;
   final String perfil; // usuario | admin
   DateTime? ultimoAcesso;
+  final DateTime? criadoEm;
 
   Usuario({
     required this.uid,
@@ -16,6 +17,7 @@ class Usuario {
     required this.curso,
     this.perfil = 'usuario',
     this.ultimoAcesso,
+    this.criadoEm,
   });
 
   factory Usuario.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -27,6 +29,7 @@ class Usuario {
       curso: d['curso'] ?? '',
       perfil: d['perfil'] ?? 'usuario',
       ultimoAcesso: (d['ultimoAcesso'] as Timestamp?)?.toDate(),
+      criadoEm: (d['criadoEm'] as Timestamp?)?.toDate(),
     );
   }
 

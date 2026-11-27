@@ -50,7 +50,8 @@ service cloud.firestore {
       allow update: if eu(resource.data.autorId)
         && soMuda(['status'])
         && request.resource.data.status in ['aberto', 'reivindicado', 'devolvido'];
-      allow delete: if eu(resource.data.autorId);
+      // o autor ou um administrador (moderação) podem apagar
+      allow delete: if eu(resource.data.autorId) || admin();
     }
 
     // ---------- reivindicacoes ----------
@@ -69,7 +70,8 @@ service cloud.firestore {
       allow update: if eu(autorDoItem(resource.data.itemId))
         && soMuda(['status'])
         && request.resource.data.status in ['aceita', 'recusada'];
-      allow delete: if eu(resource.data.solicitanteId) && resource.data.status == 'pendente';
+      allow delete: if (eu(resource.data.solicitanteId) && resource.data.status == 'pendente')
+        || admin();
     }
   }
 }
