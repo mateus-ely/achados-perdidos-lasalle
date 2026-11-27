@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null; }
+    function eu(uid) { return logado() && request.auth.uid == uid; }
+    function admin() {
+      return logado() &&
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.perfil == 'admin';
+    }
+    // só deixa mudar os campos listados
+    function soMuda(campos) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
+    }
+
+    // ---------- usuarios ----------
+    match /usuarios/{uid} {
+      allow read: if logado();
+      // todo cadastro começa como "usuario"
+      allow create: if eu(uid) && request.resource.data.perfil == 'usuario';
+      // o usuário edita os próprios dados, mas não muda o próprio perfil
+      allow update: if eu(uid) && request.resource.data.perfil == resource.data.perfil;
+      allow delete: if false;
+    }
+
+    // ---------- logsAcesso ----------
+    match /logsAcesso/{id} {
+      allow create: if logado()
+        && request.resource.data.usuarioId == request.auth.uid
+        && request.resource.data.horaLogout == null;
+      // só o dono fecha o próprio log, uma única vez
+      allow update: if logado()
+        && resource.data.usuarioId == request.auth.uid
+        && resource.data.horaLogout == null
+        && soMuda(['horaLogout', 'saida']);
+      allow read: if admin() || (logado() && resource.data.usuarioId == request.auth.uid);
+      allow delete: if false;
+    }
+
+    // ---------- itens ----------
+    match /itens/{itemId} {
+      allow read: if logado();
+      allow create: if logado()
+        && request.resource.data.autorId == request.auth.uid
+        && request.resource.data.tipo in ['encontrado', 'perdido']
+        && request.resource.data.status == 'aberto'
+        && request.resource.data.titulo is string
+        && request.resource.data.titulo.size() > 0;
+      // só o autor muda o status do próprio item
+      allow update: if eu(resource.data.autorId)
+        && soMuda(['status'])
+        && request.resource.data.status in ['aberto', 'reivindicado', 'devolvido'];
+      allow delete: if eu(resource.data.autorId);
+    }
+
+    // ---------- reivindicacoes ----------
+    match /reivindicacoes/{id} {
+      function autorDoItem(itemId) {
+        return get(/databases/$(database)/documents/itens/$(itemId)).data.autorId;
+      }
+      // simplificação do trabalho: qualquer usuário logado pode ler
+      allow read: if logado();
+      // começa pendente e ninguém reivindica o próprio item
+      allow create: if logado()
+        && request.resource.data.solicitanteId == request.auth.uid
+        && request.resource.data.status == 'pendente'
+        && autorDoItem(request.resource.data.itemId) != request.auth.uid;
+      // só o autor do item aceita ou recusa
+      allow update: if eu(autorDoItem(resource.data.itemId))
+        && soMuda(['status'])
+        && request.resource.data.status in ['aceita', 'recusada'];
+      allow delete: if eu(resource.data.solicitanteId) && resource.data.status == 'pendente';
+    }
+  }
+}

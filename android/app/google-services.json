@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "441704939283",
+    "project_id": "achados-perdidos-lasalle",
+    "storage_bucket": "achados-perdidos-lasalle.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:441704939283:android:8495efe5e3007558d824e6",
+        "android_client_info": {
+          "package_name": "br.edu.unilasalle.achados_perdidos"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBWBS_55g4tQmtMyiIOdartfH4NMcNgxOo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
